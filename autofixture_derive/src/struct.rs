@@ -1,5 +1,6 @@
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{DataStruct, Fields, Generics, Ident, Type};
 
 /// Field types recognised as having a well-defined "empty" value:
@@ -40,7 +41,7 @@ pub fn expand(
     can_freeze: bool,
 ) -> TokenStream {
     let create_body = struct_create_body(&data.fields);
-    let builder_name = quote::format_ident!("{name}Builder");
+    let builder_name = crate::builder_ident(name);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
     let builder_field_declarations = builder_field_declarations(&data.fields);
@@ -85,6 +86,7 @@ pub fn expand(
             }
         }
 
+        #[allow(non_camel_case_types)]
         pub struct #builder_name<'_afb> {
             fixture: &'_afb mut rs_autofixture::fixture::Fixture,
             #(#builder_field_declarations),*
@@ -220,7 +222,7 @@ fn builder_with_methods(fields: &Fields) -> Vec<TokenStream> {
             .map(|f| {
                 let field_name = f.ident.as_ref().unwrap();
                 let ty = &f.ty;
-                let method_name = quote::format_ident!("with_{field_name}");
+                let method_name = quote::format_ident!("with_{}", field_name.unraw());
 
                 quote! {
                     pub fn #method_name(&mut self, value: #ty) -> &mut Self {
@@ -265,7 +267,7 @@ fn builder_without_methods(fields: &Fields) -> Vec<TokenStream> {
             .filter(|f| is_empty_fixture_type(&f.ty))
             .map(|f| {
                 let field_name = f.ident.as_ref().unwrap();
-                let method_name = quote::format_ident!("without_{field_name}");
+                let method_name = quote::format_ident!("without_{}", field_name.unraw());
 
                 quote! {
                     pub fn #method_name(&mut self) -> &mut Self {
@@ -363,7 +365,10 @@ fn builder_without_arm(field_name: &Ident, ty: &Type) -> TokenStream {
             <#ty as rs_autofixture::fixture::builder::EmptyFixture>::empty()
         }
     } else {
-        let message = format!("without_{field_name} is not supported for this field type");
+        let message = format!(
+            "without_{} is not supported for this field type",
+            field_name.unraw()
+        );
 
         quote! { unreachable!(#message) }
     }

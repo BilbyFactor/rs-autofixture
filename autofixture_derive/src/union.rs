@@ -9,7 +9,7 @@ pub fn expand(
     can_freeze: bool,
 ) -> TokenStream {
     let field_count = data.fields.named.len();
-    let builder_name = quote::format_ident!("{name}Builder");
+    let builder_name = crate::builder_ident(name);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
     let field_arms = data.fields.named.iter().enumerate().map(|(i, f)| {
@@ -66,6 +66,7 @@ pub fn expand(
             }
         }
 
+        #[allow(non_camel_case_types)]
         pub struct #builder_name<'_afb> {
             fixture: &'_afb mut rs_autofixture::fixture::Fixture,
         }
