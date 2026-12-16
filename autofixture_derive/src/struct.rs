@@ -365,7 +365,10 @@ fn builder_without_arm(field_name: &Ident, ty: &Type) -> TokenStream {
             <#ty as rs_autofixture::fixture::builder::EmptyFixture>::empty()
         }
     } else {
-        let message = format!("without_{} is not supported for this field type", field_name.unraw());
+        let message = format!(
+            "without_{} is not supported for this field type",
+            field_name.unraw()
+        );
 
         quote! { unreachable!(#message) }
     }
