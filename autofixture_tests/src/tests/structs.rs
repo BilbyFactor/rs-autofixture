@@ -295,3 +295,74 @@ fn inject_registers_the_exact_given_instance() {
     assert_eq!(book2.author.name, "Keanu Reeves");
     assert_eq!(book2.author.age, 42);
 }
+
+/// Fields named with raw identifiers (`r#type`, `r#match`, etc)
+/// let structs use Rust keywords as field names.
+#[derive(AutoFixture)]
+pub struct RawIdentFields {
+    r#type: String,
+    r#match: Option<u32>,
+    r#struct: Vec<u8>,
+    normal: u32,
+}
+
+#[test]
+fn raw_ident_struct_creates_successfully() {
+    let mut f = Fixture::new();
+    let instance: RawIdentFields = f.create();
+
+    assert!(!instance.r#type.is_empty());
+}
+
+#[test]
+fn raw_ident_struct_builder_with_strips_raw_prefix() {
+    use rs_autofixture::fixture::builder::FixtureBuilder;
+
+    let mut f = Fixture::new();
+
+    let instance = f
+        .build::<RawIdentFields>()
+        .with_type("kind".to_string())
+        .with_match(Some(7))
+        .create();
+
+    assert_eq!(instance.r#type, "kind");
+    assert_eq!(instance.r#match, Some(7));
+}
+
+#[test]
+fn raw_ident_struct_builder_without_strips_raw_prefix() {
+    use rs_autofixture::fixture::builder::FixtureBuilder;
+
+    let mut f = Fixture::new();
+
+    let instance = f
+        .build::<RawIdentFields>()
+        .without_type()
+        .without_match()
+        .without_struct()
+        .create();
+
+    assert_eq!(instance.r#type, "");
+    assert_eq!(instance.r#match, None);
+    assert!(instance.r#struct.is_empty());
+}
+
+/// A raw identifier as the type name itself.
+#[allow(non_camel_case_types)]
+#[derive(AutoFixture)]
+pub struct r#async {
+    r#type: u32,
+}
+
+#[test]
+fn raw_ident_struct_name_creates_successfully() {
+    use rs_autofixture::fixture::builder::FixtureBuilder;
+
+    let mut f = Fixture::new();
+
+    let _instance: r#async = f.create();
+    let built = f.build::<r#async>().with_type(3).create();
+
+    assert_eq!(built.r#type, 3);
+}

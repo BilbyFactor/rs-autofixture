@@ -47,3 +47,15 @@ fn union_builder_creates_successfully() {
     let mut builder = SimpleUnion::build(&mut f);
     let _instance = builder.create();
 }
+
+#[derive(AutoFixture, Clone, Copy)]
+pub union RawIdentUnion {
+    r#type: u32,
+    r#loop: i32,
+}
+
+#[test]
+fn raw_ident_union_creates_successfully() {
+    let mut f = Fixture::new();
+    let _instance: RawIdentUnion = f.create();
+}

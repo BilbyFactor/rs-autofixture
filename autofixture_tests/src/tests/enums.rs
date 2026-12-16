@@ -49,3 +49,18 @@ fn enum_builder_creates_successfully() {
     let mut builder = SimpleEnum::build(&mut f);
     let _instance = builder.create();
 }
+
+#[allow(non_camel_case_types)]
+#[derive(AutoFixture)]
+pub enum RawIdentEnum {
+    Named { r#type: u32, r#ref: bool },
+    r#loop(u8),
+}
+
+#[test]
+fn raw_ident_enum_creates_successfully() {
+    let mut f = Fixture::new();
+    for _ in 0..20 {
+        let _instance: RawIdentEnum = f.create();
+    }
+}

@@ -5,7 +5,7 @@ use syn::{DataEnum, Fields, Generics, Ident};
 pub fn expand(name: &Ident, generics: &Generics, data: &DataEnum, can_freeze: bool) -> TokenStream {
     let variant_count = data.variants.len();
 
-    let builder_name = quote::format_ident!("{name}Builder");
+    let builder_name = crate::builder_ident(name);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
     let variant_arms = data.variants.iter().enumerate().map(|(i, v)| {
@@ -58,6 +58,7 @@ pub fn expand(name: &Ident, generics: &Generics, data: &DataEnum, can_freeze: bo
             }
         }
 
+        #[allow(non_camel_case_types)]
         pub struct #builder_name<'_afb> {
             fixture: &'_afb mut rs_autofixture::fixture::Fixture,
         }

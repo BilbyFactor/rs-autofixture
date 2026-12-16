@@ -3,7 +3,8 @@ mod r#struct;
 mod r#union;
 
 use proc_macro::TokenStream;
-use syn::{Attribute, Data, DeriveInput, parse_macro_input};
+use syn::ext::IdentExt;
+use syn::{Attribute, Data, DeriveInput, Ident, parse_macro_input};
 
 #[proc_macro_derive(AutoFixture, attributes(fixture))]
 pub fn derive_request(item: TokenStream) -> TokenStream {
@@ -19,6 +20,14 @@ pub fn derive_request(item: TokenStream) -> TokenStream {
     };
 
     expanded.into()
+}
+
+/// The name of the generated builder type for `name`, e.g. `FooBuilder`.
+///
+/// Any raw identifier prefix is stripped first,
+/// so `r#async` becomes `asyncBuilder` rather than the invalid `r#asyncBuilder`.
+fn builder_ident(name: &Ident) -> Ident {
+    quote::format_ident!("{}Builder", name.unraw())
 }
 
 /// Whether `#[fixture(can_freeze)]` is present
